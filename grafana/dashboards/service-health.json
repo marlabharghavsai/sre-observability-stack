@@ -1,0 +1,35 @@
+{
+  "title": "Service Health",
+  "panels": [
+    {
+      "title": "Request Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(flask_http_request_duration_seconds_count[1m]))",
+          "datasource": "Prometheus"
+        }
+      ]
+    },
+    {
+      "title": "Error Rate",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "(sum(rate(flask_http_request_duration_seconds_count{status=~\"5..\"}[1m])) / sum(rate(flask_http_request_duration_seconds_count[1m]))) * 100",
+          "datasource": "Prometheus"
+        }
+      ]
+    },
+    {
+      "title": "p95 Latency",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(flask_http_request_duration_seconds_bucket[5m])) by (le))",
+          "datasource": "Prometheus"
+        }
+      ]
+    }
+  ]
+}
