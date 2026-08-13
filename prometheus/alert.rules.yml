@@ -1,0 +1,16 @@
+groups:
+- name: service_alerts
+  rules:
+  - alert: HighErrorRate
+    expr: |
+      (
+        sum(rate(flask_http_request_duration_seconds_count{status=~"5.."}[1m]))
+        /
+        sum(rate(flask_http_request_duration_seconds_count[1m]))
+      ) > 0.05
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: High error rate on order-service
+      description: "Error rate is above 5% for the last 2 minutes."
